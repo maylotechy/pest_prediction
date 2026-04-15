@@ -1,0 +1,10 @@
+# Root gitignore
+.DS_Store
+
+# Backend ignores
+backend/venv/
+backend/__pycache__/
+backend/.pytest_cache/
+backend/*.pyc
+
+# (Note: The frontend folder already has its own comprehensive .gitignore from Flutter!)
