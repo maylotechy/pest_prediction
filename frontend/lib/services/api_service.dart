@@ -49,7 +49,14 @@ class ApiService {
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
-      throw Exception('Failed to fetch prediction metrics: ${response.body}');
+      String errorMessage = 'Failed to fetch prediction metrics';
+      try {
+        final errorBody = jsonDecode(response.body);
+        errorMessage = errorBody['detail'] ?? errorMessage;
+      } catch (_) {
+        errorMessage = '$errorMessage: ${response.statusCode}';
+      }
+      throw Exception(errorMessage);
     }
   }
 
@@ -75,7 +82,14 @@ class ApiService {
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {
-      throw Exception('Server failed to batch process CSV: ${response.body}');
+      String errorMessage = 'Server failed to batch process CSV';
+      try {
+        final errorBody = jsonDecode(response.body);
+        errorMessage = errorBody['detail'] ?? errorMessage;
+      } catch (_) {
+        errorMessage = '$errorMessage: ${response.statusCode}';
+      }
+      throw Exception(errorMessage);
     }
   }
 }

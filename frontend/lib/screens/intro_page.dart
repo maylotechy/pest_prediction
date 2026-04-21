@@ -54,15 +54,18 @@ class _IntroPageState extends State<IntroPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F8F4),
+      backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 550), // Responsive clamp
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
               const Spacer(),
-              // A pseudo 3D icon using layered glass/shadows 
+              // A pseudo 3D icon using layered glass/shadows matching the orange theme
               Container(
                 width: 160,
                 height: 160,
@@ -71,7 +74,7 @@ class _IntroPageState extends State<IntroPage> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF50C878).withOpacity(0.25),
+                      color: const Color(0xFFE8833A).withOpacity(0.25), // Orange shadow
                       blurRadius: 40,
                       offset: const Offset(0, 25),
                     ),
@@ -84,9 +87,9 @@ class _IntroPageState extends State<IntroPage> {
                 ),
                 child: const Center(
                   child: Icon(
-                    Icons.dashboard_customize_rounded, 
+                    Icons.public, // Matches the globe icon aesthetic from home page
                     size: 80,
-                    color: Color(0xFF50C878),
+                    color: Color(0xFFE8833A), // Orange icon
                   ),
                 ),
               ),
@@ -96,16 +99,16 @@ class _IntroPageState extends State<IntroPage> {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.w900,
-                  color: const Color(0xFF2E4F39),
+                  color: Colors.black87,
                   letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                'AI-driven pest risk forecasting designed with modern glassmorphism for agricultural sustainability.',
+                'AI-driven pest risk forecasting designed for modern agricultural sustainability.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: const Color(0xFF5A7D66),
+                  color: Colors.grey.shade600,
                   height: 1.5,
                 ),
               ),
@@ -113,7 +116,7 @@ class _IntroPageState extends State<IntroPage> {
               ElevatedButton(
                 onPressed: _isCheckingServer ? null : _handleGetStarted,
                 style: ElevatedButton.styleFrom(
-                   backgroundColor: const Color(0xFF50C878),
+                   backgroundColor: const Color(0xFF2962FF), // Vivid blue to match "PREDICT" button
                    foregroundColor: Colors.white,
                    padding: const EdgeInsets.symmetric(vertical: 20),
                    minimumSize: const Size(double.infinity, 60),
@@ -121,7 +124,7 @@ class _IntroPageState extends State<IntroPage> {
                      borderRadius: BorderRadius.circular(20),
                    ),
                    elevation: 10,
-                   shadowColor: const Color(0xFF50C878).withOpacity(0.4),
+                   shadowColor: const Color(0xFF2962FF).withOpacity(0.4),
                 ),
                 child: _isCheckingServer
                   ? const SizedBox(
@@ -139,7 +142,9 @@ class _IntroPageState extends State<IntroPage> {
                     ),
               ),
               const SizedBox(height: 20),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

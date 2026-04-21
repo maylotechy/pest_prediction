@@ -54,8 +54,12 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       } catch (e) {
         if(mounted) {
+           String errorMsg = e.toString();
+           if (errorMsg.startsWith('Exception: ')) {
+             errorMsg = errorMsg.replaceAll('Exception: ', '');
+           }
            ScaffoldMessenger.of(context).showSnackBar(
-             SnackBar(content: Text('Error: ${e.toString()}'), backgroundColor: Colors.red),
+             SnackBar(content: Text(errorMsg), backgroundColor: Colors.red),
            );
         }
       } finally {
@@ -87,8 +91,15 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     } catch (e) {
        if(mounted) {
+           String errorMsg = e.toString();
+           if (errorMsg.startsWith('Exception: ')) {
+             errorMsg = errorMsg.replaceAll('Exception: ', '');
+           }
+           if (errorMsg.contains('Missing required feature column') || errorMsg.contains('Error processing CSV')) {
+             errorMsg = 'Invalid CSV format. Please ensure all required columns are present and data is valid.';
+           }
            ScaffoldMessenger.of(context).showSnackBar(
-             SnackBar(content: Text('Error: ${e.toString()}'), backgroundColor: Colors.red),
+             SnackBar(content: Text(errorMsg), backgroundColor: Colors.red),
            );
        }
     } finally {
@@ -145,21 +156,39 @@ class _HomeScreenState extends State<HomeScreen> {
                     TextFormField(
                       decoration: const InputDecoration(labelText: 'Temperature (°C)', prefixIcon: Icon(Icons.thermostat)),
                       keyboardType: TextInputType.number,
-                      validator: (value) => value == null || value.isEmpty ? 'Required' : null,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) return 'Required';
+                        final numVal = double.tryParse(value);
+                        if (numVal == null) return 'Invalid number format';
+                        if (numVal < -50 || numVal > 60) return 'Valid range is -50 to 60';
+                        return null;
+                      },
                       onSaved: (value) => temp = double.tryParse(value!),
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       decoration: const InputDecoration(labelText: 'Humidity (%)', prefixIcon: Icon(Icons.water_drop)),
                       keyboardType: TextInputType.number,
-                      validator: (value) => value == null || value.isEmpty ? 'Required' : null,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) return 'Required';
+                        final numVal = double.tryParse(value);
+                        if (numVal == null) return 'Invalid number format';
+                        if (numVal < 0 || numVal > 100) return 'Valid range is 0 to 100';
+                        return null;
+                      },
                       onSaved: (value) => humidity = double.tryParse(value!),
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       decoration: const InputDecoration(labelText: 'Rainfall (mm)', prefixIcon: Icon(Icons.cloud)),
                       keyboardType: TextInputType.number,
-                      validator: (value) => value == null || value.isEmpty ? 'Required' : null,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) return 'Required';
+                        final numVal = double.tryParse(value);
+                        if (numVal == null) return 'Invalid number format';
+                        if (numVal < 0 || numVal > 5000) return 'Valid range is 0 to 5000';
+                        return null;
+                      },
                       onSaved: (value) => rainfall = double.tryParse(value!),
                     ),
                     const SizedBox(height: 16),
