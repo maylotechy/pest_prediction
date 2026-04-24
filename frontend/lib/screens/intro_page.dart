@@ -12,42 +12,65 @@ class IntroPage extends StatefulWidget {
 class _IntroPageState extends State<IntroPage> {
   final ApiService _apiService = ApiService();
   bool _isCheckingServer = false;
+  bool _isServerWakingUp = false;
 
   /// Validates backend connectivity before routing user into the dashboard.
   Future<void> _handleGetStarted() async {
     setState(() {
       _isCheckingServer = true;
+      _isServerWakingUp = false;
     });
 
-    final isAlive = await _apiService.checkServerHealth();
+    // Start a timer to display a notice if the server takes longer than expected to reply
+    Future.delayed(const Duration(seconds: 4), () {
+      if (mounted && _isCheckingServer) {
+        setState(() {
+          _isServerWakingUp = true;
+        });
+      }
+    });
+
+    bool isAlive = false;
+    int retryCount = 0;
+    const int maxRetries = 3;
+
+    while (retryCount < maxRetries && !isAlive) {
+      isAlive = await _apiService.checkServerHealth();
+      if (!isAlive) {
+        retryCount++;
+        if (retryCount < maxRetries) {
+          // Wait a bit before retrying
+          await Future.delayed(const Duration(seconds: 2));
+        }
+      }
+    }
+
+    if (!mounted) return;
 
     setState(() {
       _isCheckingServer = false;
+      _isServerWakingUp = false;
     });
 
     if (isAlive) {
-      if (mounted) {
-        Navigator.pushReplacement(
-          context, 
-          MaterialPageRoute(builder: (context) => const HomePage()),
-        );
-      }
+      Navigator.pushReplacement(
+        context, 
+        MaterialPageRoute(builder: (context) => const HomePage()),
+      );
     } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Row(
-              children: [
-                Icon(Icons.wifi_off_rounded, color: Colors.white),
-                SizedBox(width: 12),
-                Expanded(child: Text('Backend Unreachable! Please verify the Python server is running.')),
-              ],
-            ),
-            backgroundColor: Color(0xFFE57373),
-            duration: Duration(seconds: 4),
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Row(
+            children: [
+              Icon(Icons.cloud_off_rounded, color: Colors.white),
+              SizedBox(width: 12),
+              Expanded(child: Text('Backend Unreachable! The server is taking too long to respond. Please check your internet or try again later.')),
+            ],
           ),
-        );
-      }
+          backgroundColor: Color(0xFFE57373),
+          duration: Duration(seconds: 5),
+        ),
+      );
     }
   }
 
@@ -141,7 +164,17 @@ class _IntroPageState extends State<IntroPage> {
                       ],
                     ),
               ),
-              const SizedBox(height: 20),
+              if (_isServerWakingUp) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'The server is waking up from sleep mode.\nThis may take up to a minute...',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13, fontStyle: FontStyle.italic),
+                ),
+                const SizedBox(height: 8),
+              ] else ...[
+                const SizedBox(height: 20),
+              ],
                 ],
               ),
             ),

@@ -11,21 +11,13 @@ class ApiService {
   /// Determines the accurate Base URL for network requests depending on the exact
   /// platform running the Flutter framework. This resolves localhost translation issues.
   static String get baseUrl {
-    if (kIsWeb) {
-      return 'http://localhost:8000';
-    }
-    // Android Physical Device target utilizing the specified local IP address
-    if (Platform.isAndroid) {
-      return 'http://192.168.254.118:8000'; 
-    }
-    // Desktop builds or iOS simulators fallback
-    return 'http://localhost:8000'; 
+    return 'https://pest-prediction-gufc.onrender.com';
   }
 
   /// Pings the backend to ensure connectivity before allowing user entry.
   Future<bool> checkServerHealth() async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/')).timeout(const Duration(seconds: 5));
+      final response = await http.get(Uri.parse('$baseUrl/api/ping')).timeout(const Duration(seconds: 90));
       if (response.statusCode == 200) {
         return true;
       }

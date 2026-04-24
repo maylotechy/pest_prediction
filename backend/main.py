@@ -112,8 +112,13 @@ def preprocess_features(df: pd.DataFrame) -> pd.DataFrame:
 # ==========================================
 @app.get("/")
 async def root():
-    """Health check endpoint to verify backend connectivity."""
-    return {"status": "active", "message": "Pest Prediction Backend is Online."}
+    """Minimal root endpoint."""
+    return {"status": "ok"}
+
+@app.get("/api/ping")
+async def ping():
+    """Ultra-lightweight endpoint for cron jobs to keep the server awake."""
+    return "pong"
 
 @app.post("/predict")
 async def predict_single(data: PredictionInput):
